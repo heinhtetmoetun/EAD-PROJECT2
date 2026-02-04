@@ -1,0 +1,26 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: discordlike
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: ../apps/api
+    environment:
+      PORT: 3003
+      DATABASE_URL: postgres://app:app@postgres:5432/discordlike
+      CORS_ORIGIN: http://localhost:5173
+    ports:
+      - "3003:3003"
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:
